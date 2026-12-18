@@ -227,8 +227,18 @@ function rageQuit() {
   toast(t("rage.done"));
 }
 
+// The role taken by the move that led to `n`, found in the mover's captures: en passant and promotions included.
+function lastTaken(n, captured) {
+  if (n.parent === null) return null;
+  const mover = turnOfFen(tree.node(game, n.parent).fen);
+  const before = materialDiff(tree.node(game, n.parent).fen).captured[mover];
+  const role = captured[mover].find((r, i) => r !== before[i]) ?? captured[mover][before.length];
+  return role ? { color: mover, role } : null;
+}
+
 function renderStrips(n, turn) {
   const { score, captured } = materialDiff(n.fen);
+  const taken = lastTaken(n, captured);
   const strip = (color) => {
     const isEngine = !game.twoSides && color !== game.playerColor;
     const name = game.twoSides ? sideName(color) : isEngine ? opponentName() : t("strip.you");
@@ -240,14 +250,20 @@ function renderStrips(n, turn) {
     }
     const material = el("span", { className: "material" });
     const opponent = color === "white" ? "black" : "white";
+    // The piece taken by the move shown, on its own badge: browsing back, no need to step back and forth (spec 002 §1)
+    if (taken?.color === color) {
+      const img = el("img", { src: pieceUrl(prefs.pieceSet, opponent, ROLE_NAMES[taken.role]), alt: "" });
+      material.append(el("span", { className: "last-taken", title: t("strip.lastTaken") }, img));
+    }
     if (captured[color].length) {
-      const taken = el("span", { className: "captured" });
-      for (const [i, role] of captured[color].entries()) {
+      const pieces = el("span", { className: "captured" });
+      const list = captured[color];
+      for (const [i, role] of list.entries()) {
         const img = el("img", { src: pieceUrl(prefs.pieceSet, opponent, ROLE_NAMES[role]), alt: "" });
-        if (i && role !== captured[color][i - 1]) img.className = "new-role";
-        taken.append(img);
+        if (i && role !== list[i - 1]) img.classList.add("new-role");
+        pieces.append(img);
       }
-      material.append(taken);
+      material.append(pieces);
     }
     const advantage = color === "white" ? score : -score;
     if (advantage > 0) material.append(el("b", { textContent: `+${advantage}` }));

@@ -521,6 +521,22 @@ kbd {
   margin-left: -2px;
 }
 
+/* The piece taken by the move shown, apart from the others (spec 002 §1) */
+.strip .last-taken {
+  display: grid;
+  place-items: center;
+  margin-right: 6px;
+  padding: 1px 4px;
+  border-radius: 999px;
+  background: var(--captured-bg);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.strip .last-taken img {
+  width: 22px;
+  height: 22px;
+}
+
 .strip .material b {
   margin-left: 8px;
   font-size: 13px;
