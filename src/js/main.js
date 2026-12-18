@@ -204,7 +204,7 @@ function render() {
   renderRage();
 }
 
-// The worse my position on the evaluation bar, the angrier the button; hidden until I am clearly behind (spec 002 §11).
+// The worse my position on the evaluation bar, the angrier the button; hidden until I am clearly behind, or with the bar off (spec 002 §11).
 function rageLevel() {
   const percent = analysisPercent(analysisCache.get(analysisKey(game.currentId)) || evals.get(game.currentId));
   if (percent === null || reviewing) return null;
@@ -215,7 +215,7 @@ function rageLevel() {
 
 function renderRage() {
   const button = $("btn-rage");
-  const level = prefs.rageQuit ? rageLevel() : null;
+  const level = prefs.showAnalysis ? rageLevel() : null;
   button.hidden = !level;
   button.dataset.level = level || "";
 }
@@ -622,7 +622,7 @@ async function runAnalysis(id) {
 
 // Evaluates the displayed line one position at a time for the timeline (spec 002 §4).
 async function pumpEvals() {
-  if (evalBusy || !(judging() || prefs.rageQuit)) return;
+  if (evalBusy || !judging()) return;
   const id = displayedLine().find((nodeId) => !evals.has(nodeId));
   if (!id) return;
   evalBusy = true;
@@ -1066,7 +1066,6 @@ function updatePrefs(patch) {
 
 function syncSettings() {
   $("sound-input").checked = prefs.sound;
-  $("rage-input").checked = prefs.rageQuit;
   segmented(
     $("multipv-input"),
     [1, 2, 3, 4, 5].map((v) => [v, String(v)]),
@@ -1271,10 +1270,6 @@ function bind() {
 
   $("new-elo-input").oninput = (event) => ($("new-elo-value").textContent = event.target.value);
   $("sound-input").onchange = (event) => updatePrefs({ sound: event.target.checked });
-  $("rage-input").onchange = (event) => {
-    updatePrefs({ rageQuit: event.target.checked });
-    pumpEvals();
-  };
   $("btn-rage").onclick = rageQuit;
 
   $("color-input").onclick = (event) => {

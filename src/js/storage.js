@@ -19,7 +19,6 @@ export const DEFAULT_PREFS = {
   boardTheme: "brown",
   pieceSet: "cburnett",
   sound: true,
-  rageQuit: true,
   playerColor: "white",
 };
 

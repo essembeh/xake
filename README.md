@@ -56,7 +56,7 @@ or add it to your phone home screen to play offline. You can also [host your own
 - **Keyboard shortcuts** for everything (`?` lists them).
 - **Themes**: light / dark / auto, 6 boards, 4 piece sets, all under free licences; **English and French**, following the browser language.
 - **Sounds** for moves, captures, checks and the end of the game, can be muted in the settings.
-- **Rage quit** 😤 (can be turned off in the settings): shows up when the evaluation turns against
+- **Rage quit** 😤 (with the evaluation bar on): shows up when the evaluation turns against
   you, to start over and forget the game. Calm, then orange, then red and shaking as your position gets worse.
 - **Mobile first**: touch friendly layout, installable on the iOS / Android home screen (PWA).
 - **A short welcome on the first visit**, then a 4-step tour of the essentials, skippable at any step;
