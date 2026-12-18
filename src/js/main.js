@@ -20,9 +20,10 @@ const PV_PLIES = 10;
 const LONG_PRESS_MS = 800;
 const LONG_PRESS_SLOP_PX = 10;
 const ARROW_HIT_SQUARES = 0.4;
-// My winning chances (%) below which the rage quit button turns orange, then red.
-const RAGE_ORANGE_PERCENT = 30;
-const RAGE_RED_PERCENT = 12;
+// My winning chances (%) below which the rage quit button shows up, turns orange, then red (spec 002 §11).
+const RAGE_SHOW_PERCENT = 30;
+const RAGE_ORANGE_PERCENT = 20;
+const RAGE_RED_PERCENT = 10;
 // One colour per best-move rank, shared by the arrows and the list badges (spec 002 §3).
 const RANK_COLORS = ["#2e9e3e", "#2f6fd6", "#e8890c", "#9b4fc9", "#6b6b6b"];
 const ROLE_NAMES = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen" };
@@ -203,12 +204,12 @@ function render() {
   renderRage();
 }
 
-// The worse my position on the evaluation bar, the angrier the button; useless when I am not behind (spec 002 §11).
+// The worse my position on the evaluation bar, the angrier the button; hidden until I am clearly behind (spec 002 §11).
 function rageLevel() {
   const percent = analysisPercent(analysisCache.get(analysisKey(game.currentId)) || evals.get(game.currentId));
   if (percent === null || reviewing) return null;
   const mine = game.playerColor === "white" ? percent : 100 - percent;
-  if (mine >= 50) return null;
+  if (mine >= RAGE_SHOW_PERCENT) return null;
   return mine < RAGE_RED_PERCENT ? "red" : mine < RAGE_ORANGE_PERCENT ? "orange" : "calm";
 }
 
